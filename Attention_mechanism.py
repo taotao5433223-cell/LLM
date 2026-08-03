@@ -24,7 +24,7 @@ attn_wrights_2 = torch.softmax(att_acores_2, dim=0)
 
 context_vec_2 = torch.zeros(query.shape)
 for i, x_i in enumerate(inputs):
-    context_vec_2 += attn_wrights_2_tmp[i] * x_i
+    context_vec_2 += attn_wrights_2[i] * x_i
 
 all_scores_for = torch.empty(6, 6)
 for i, x_i in enumerate(inputs):
