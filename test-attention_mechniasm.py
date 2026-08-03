@@ -1,3 +1,4 @@
+#注意力分数——>注意力权重——>上下文向量
 import torch
 
 inputs = torch.tensor(
