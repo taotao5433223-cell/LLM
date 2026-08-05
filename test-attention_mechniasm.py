@@ -13,39 +13,46 @@ inputs = torch.tensor(
 )
 
 query = inputs[1]
-#注意力分数
+
 attn_scores_2 = torch.empty(inputs.shape[0])
-for i, i_x in enumerate(inputs):
-    attn_scores_2[i] = torch.dot(i_x, query)
-print(attn_scores_2)
+for i, x_i in enumerate(inputs):
+    attn_scores_2[i] = torch.dot(query, x_i)
 
-attn_weights_2_tmp = attn_scores_2 / attn_scores_2.sum()
-print(attn_weights_2_tmp)
-#注意力权重
-attn_weights_2 = torch.softmax(attn_scores_2, dim=-1)
-print(attn_weights_2)
+attn_weights_2 = torch.softmax(attn_scores_2, dim=0)
 
-#上下文向量
-context_vec_2 = torch.zeros(query.shape)
-for i, i_x in enumerate(inputs):
-    context_vec_2 += attn_weights_2[i] * i_x
+context_vec_2 = torch.zeros(inputs.shape)
+for i, x_i in enumerate(inputs):
+    context_vec_2[i] += attn_weights_2[i] * x_i
+
+
+all_scores = inputs @ inputs.T
+all_weights = torch.softmax(all_scores, dim=-1)
+context_vec = all_weights @ inputs
+print(context_vec)
+
+x_2 = inputs[1]
+dim_in = inputs.shape[-1]
+dim_out = 8
+
+torch.manual_seed(123)
+W_query = torch.nn.Parameter(torch.randn(dim_in, dim_out))
+W_key = torch.nn.Parameter(torch.randn(dim_in, dim_out))
+W_value = torch.nn.Parameter(torch.randn(dim_in, dim_out))
+
+query_2 = x_2 @ W_query
+key_2 = x_2 @ W_key
+value_2 = x_2 @ W_value
+
+keys = inputs @ W_key
+values = inputs @ W_value
+
+keys_2 = keys[1]
+attn_scores_22 = query_2.dot(keys_2)
+
+attn_scores_2 = query_2 @ keys.T
+
+dim_keys = keys.shape[-1]
+attn_weights_2 = torch.softmax(attn_scores_2 / dim_keys**0.5, dim=-1)
+context_vec_2 = attn_weights_2 @ values
 print(context_vec_2)
 
-#所有输入词元的上下文向量
-all_scores_for = torch.empty(inputs.shape[0], inputs.shape[0])
-for i, i_x in enumerate(inputs):
-    for j, i_y in enumerate(inputs):
-        all_scores_for[i][j] = torch.dot(i_x, i_y)
-print(all_scores_for)
-
-#全部注意力分数
-all_scores = inputs @ inputs.T
-print(all_scores)
-
-#全部注意力权重
-attn_weights = torch.softmax(all_scores, dim=-1)
-print(attn_weights)
-
-#全部注意力分数
-all_attn_vecs = attn_weights @ inputs
-print(all_attn_vecs)

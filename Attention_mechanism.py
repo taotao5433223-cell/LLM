@@ -26,16 +26,17 @@ context_vec_2 = torch.zeros(query.shape)
 for i, x_i in enumerate(inputs):
     context_vec_2 += attn_wrights_2[i] * x_i
 
-all_scores_for = torch.empty(6, 6)
-for i, x_i in enumerate(inputs):
-    for j, x_j in enumerate(inputs):
-        all_scores_for[i, j] = torch.dot(x_i, x_j)
+# all_scores_for = torch.empty(6, 6)
+# for i, x_i in enumerate(inputs):
+#     for j, x_j in enumerate(inputs):
+#         all_scores_for[i, j] = torch.dot(x_i, x_j)
 
 all_scores = inputs @ inputs.T
 
 attn_wrights = torch.softmax(all_scores, dim=-1)
 
 all_context_vecs = all_scores @ inputs
+
 
 x_2 = inputs[1]
 d_in = inputs.shape[1]
@@ -63,3 +64,5 @@ d_k = keys.shape[-1]
 attn_weights_2 = torch.softmax(attn_scores_2 / d_k**0.5, dim=-1)
 
 context_vec_2 = attn_wrights_2 @ values
+
+
